@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetCore · Reparto de tablas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16232B; --gris:#6B7C86; --linea:#DDE4E6; --fondo:#F4F6F6;
+  --alta:#C0392B; --media:#2C7DA0; --baja:#95A5A8; --ok:#1F7A4C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter",system-ui,sans-serif;background:var(--fondo);color:var(--ink);
+  line-height:1.5;padding:36px 20px 70px;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto}
+
+h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.intro{margin-top:6px;color:var(--gris);font-size:14px;max-width:65ch}
+.leyenda{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0 28px;font-size:12px;color:var(--gris)}
+.leyenda span{display:flex;align-items:center;gap:6px}
+.pt{width:9px;height:9px;border-radius:50%}
+.p-a{background:var(--alta)} .p-m{background:var(--media)} .p-b{background:var(--baja)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--linea);border-radius:8px;overflow:hidden;
+  display:flex;flex-direction:column}
+
+.top{padding:14px 16px 12px;border-bottom:1px solid var(--linea)}
+.nombre{font-size:17px;font-weight:700}
+.tema{font-size:13px;color:var(--gris);margin-top:1px}
+.avance{display:flex;align-items:center;gap:9px;margin-top:11px}
+.barra{flex:1;height:4px;background:var(--fondo);border-radius:2px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.cuenta{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--gris)}
+
+ul{list-style:none;padding:4px 0}
+li{display:flex;align-items:center;gap:9px;padding:7px 16px}
+li .pt{flex:none}
+li label{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0;flex:1}
+li input{accent-color:var(--ok);width:15px;height:15px;flex:none;cursor:pointer}
+li .n{font-family:"JetBrains Mono",monospace;font-size:12.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li.hecha .n{text-decoration:line-through;color:var(--baja)}
+
+.pie{margin-top:auto;padding:11px 16px;background:#FAFBFB;border-top:1px solid var(--linea);
+  font-size:12.5px;color:var(--gris)}
+footer{margin-top:30px;font-size:12px;color:var(--gris)}
+
+@media print{body{background:#fff;padding:0}.card{break-inside:avoid}.avance{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Reparto de tablas</h1>
+<p class="intro">El orden de la lista es el orden en que conviene hacerlas. El punto de color es qué tanto pesa si no llega a tiempo.</p>
+
+<div class="leyenda">
+  <span><i class="pt p-a"></i> Alta</span>
+  <span><i class="pt p-m"></i> Media</span>
+  <span><i class="pt p-b"></i> Baja</span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>Marca lo que vayas terminando. Se guarda solo.</footer>
+</div>
+
+<script>
+const EQUIPO=[
+ {who:"Eduardo", tema:"Acceso, personal, agenda y consulta", nota:"Sos el que desbloquea a todos: EMPLEADOS primero, lo demás después. Con calma.",
+  t:[["TBL_ROLES","a"],["TBL_EMPLEADOS","a"],["TBL_CFG_SISTEMA","a"],["TBL_SERVICIOS","a"],["TBL_CITAS","a"],["TBL_EXPEDIENTE","a"],["TBL_DIAGNOSTICOS","a"],["TBL_DIAGNOSTICO_EXPEDIENTE","a"],["TBL_NOTIFICACIONES","a"],["TBL_NOTIFICACION_DESTINATARIO","a"]]},
+
+ {who:"Omar", tema:"Inventario, compras y bodega", nota:"PRODUCTO lo necesitan otros dos. Subilo temprano y ya, el resto es tuyo sin prisa.",
+  t:[["TBL_TIPO_PRODUCTO","m"],["TBL_MARCA","m"],["TBL_PRODUCTO","a"],["TBL_POSOLOGIA_FARMACO","m"],["TBL_PROVEEDOR","a"],["TBL_COMPRAS","m"],["TBL_DETALLE_COMPRA","m"],["TBL_MOVIMIENTO_INVENTARIO","a"],["TBL_SOLICITUDES_BODEGA","a"],["TBL_DETALLE_SOLICITUD","a"]]},
+
+ {who:"Omar Pérez", tema:"Paciente: dueño, internamiento, receta y cobro", nota:"MASCOTAS bloquea a Eduardo, así que esa va de primera. Lo demás fluye solo.",
+  t:[["TBL_PROPIETARIOS","a"],["TBL_MASCOTAS","a"],["TBL_HOSPITALIZACION","a"],["TBL_EVOLUCION_CLINICA","a"],["TBL_TAREAS_MEDICAS","a"],["TBL_PRESCRIPCION","a"],["TBL_DETALLE_PRESCRIPCION","a"],["TBL_CARTILLAS","a"],["TBL_VENTAS","a"],["TBL_DETALLE_VENTA","a"]]},
+
+ {who:"Marvin", tema:"Cómo es la mascota", nota:"Las tres primeras son de 20 minutos, pero MASCOTAS depende de ellas. Hacelas y avisá.",
+  t:[["TBL_ESPECIE","m"],["TBL_RAZA","m"],["TBL_PELAJE","m"],["TBL_ALERGIAS","m"],["TBL_ALERGIA_MASCOTA","m"],["TBL_ANTIPARASITARIO","m"]]},
+
+ {who:"Maryorie", tema:"Turnos, feriados y ajustes", nota:"Nada de esto bloquea a nadie. Tranqui, andá a tu ritmo.",
+  t:[["TBL_TURNOS","m"],["TBL_DIAS_FERIADOS","b"],["TBL_ASISTENCIA_EMPLEADOS","b"],["TBL_TIP_ALERTA","b"],["TBL_HISTORIAL_TRATAMIENTO","m"]]},
+
+ {who:"Elizabeth", tema:"Muro de la clínica y datos bancarios", nota:"Las dos de banco son cortitas. El muro es lo único que tiene chiste, sin apuro.",
+  t:[["TBL_BANCO","m"],["TBL_TIPO_CUENTA_BANCO","m"],["TBL_ANUNCIOS","m"],["TBL_ANUNCIO_REACCIONES","b"],["TBL_ANUNCIO_COMENTARIOS","b"]]}
+];
+
+let est={};
+function pintar(){
+ grid.innerHTML=EQUIPO.map((p,i)=>`
+  <article class="card">
+   <div class="top">
+    <div class="nombre">${p.who}</div>
+    <div class="tema">${p.tema}</div>
+    <div class="avance"><div class="barra"><i id="b${i}"></i></div><span class="cuenta" id="c${i}">0/${p.t.length}</span></div>
+   </div>
+   <ul>${p.t.map(([n,pr],j)=>{
+     const k=i+"-"+j, d=est[k];
+     return `<li class="${d?'hecha':''}" id="l${k}">
+       <i class="pt p-${pr}"></i>
+       <label><input type="checkbox" data-k="${k}" ${d?'checked':''}><span class="n">${n}</span></label>
+     </li>`;}).join('')}</ul>
+   <div class="pie">${p.nota}</div>
+  </article>`).join('');
+
+ document.querySelectorAll('input').forEach(cb=>cb.onchange=e=>{
+   const k=e.target.dataset.k;
+   est[k]=e.target.checked;
+   document.getElementById('l'+k).classList.toggle('hecha',e.target.checked);
+   barras(); guardar();
+ });
+ barras();
+}
+function barras(){
+ EQUIPO.forEach((p,i)=>{
+  const h=p.t.filter((_,j)=>est[i+"-"+j]).length;
+  document.getElementById('b'+i).style.width=(h/p.t.length*100)+'%';
+  document.getElementById('c'+i).textContent=h+'/'+p.t.length;
+ });
+}
+async function guardar(){try{await window.storage.set('petcore:reparto',JSON.stringify(est));}catch(e){}}
+(async()=>{
+ try{const r=await window.storage.get('petcore:reparto'); if(r&&r.value) est=JSON.parse(r.value);}catch(e){}
+ pintar();
+})();
+</script>
+</body>
+</html>
